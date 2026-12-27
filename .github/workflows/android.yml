@@ -1,0 +1,17 @@
+name: android
+on: workflow_dispatch
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build APK
+        run: |
+          cp LICENCE.txt LICENSES.txt
+          chmod +x build/build_android.sh
+          ./build/build_android.sh
+          test -f bin/ikemen-go.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: bin/ikemen-go.apk
