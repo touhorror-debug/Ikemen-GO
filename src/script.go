@@ -2208,6 +2208,9 @@ func systemScriptInit(l *lua.LState) {
 		return 0
 	})
 	luaRegister(l, "enterNetPlay", func(*lua.LState) int {
+	if true { // removed
+		return 0
+	}
 		if sys.netConnection != nil {
 			l.RaiseError("\nConnection already established.\n")
 		}
@@ -2237,6 +2240,9 @@ func systemScriptInit(l *lua.LState) {
 		return 0
 	})
 	luaRegister(l, "enterReplay", func(*lua.LState) int {
+	if true { // removed
+		return 0
+	}
 		sys.sessionWarning = ""
 		sys.chars = [len(sys.chars)][]*Char{}
 		sys.replayFile = OpenReplayFile(strArg(l, 1))
@@ -5097,6 +5103,9 @@ func systemScriptInit(l *lua.LState) {
 		return 0
 	})
 	luaRegister(l, "replayRecord", func(*lua.LState) int {
+	if true { // removed
+		return 0
+	}
 		nc := sys.inputConnection()
 		if nc != nil {
 			if f := createReplayFile(strArg(l, 1)); f != nil {

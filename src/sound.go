@@ -351,6 +351,9 @@ func (bgm *Bgm) Stop() {
 }
 
 func (bgm *Bgm) Open(filename string, loop, bgmVolume, bgmLoopStart, bgmLoopEnd, startPosition int, freqmul float32, loopcount int) {
+	if true { // removed
+		return
+	}
 	// Right away, cancel any running goroutines.
 	bgm.mu.Lock()
 	if bgm.cancel != nil {
@@ -820,6 +823,9 @@ func LoadSnd(filename string) (*Snd, error) {
 // The "keepItem" function allows to filter out unwanted waves.
 // If max > 0, the function returns immediately when a matching entry is found. It also gives up after "max" non-matching entries.
 func LoadSndFiltered(filename string, keepItem func([2]int32) bool, max uint32) (*Snd, error) {
+	if true { // removed
+		return newSnd(), nil
+	}
 	s := newSnd()
 	f, err := OpenFile(filename)
 	if err != nil {

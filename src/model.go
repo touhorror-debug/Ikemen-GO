@@ -342,6 +342,9 @@ type Environment struct {
 }
 
 func loadEnvironment(filepath string) (*Environment, error) {
+	if true { // removed
+		return nil, Error("3D models are not supported")
+	}
 	env := &Environment{}
 	env.lambertianSampleCount = 2048
 	env.GGXSampleCount = 1024
@@ -675,6 +678,9 @@ func scaleTextureToLimit(img *image.RGBA, maxDim int32) *image.RGBA {
 }
 
 func loadglTFModel(filepath string) (*Model, error) {
+	if true { // removed
+		return nil, Error("3D models are not supported")
+	}
 	mdl := &Model{offset: [3]float32{0, 0, 0}, rotation: [3]float32{0, 0, 0}, scale: [3]float32{1, 1, 1}}
 
 	f, err := OpenFile(filepath)
@@ -2624,6 +2630,9 @@ func (model *Model) draw(bufferIndex uint32, sceneNumber int, layerNumber int, d
 }
 
 func (s *Stage) drawModel(pos [2]float32, yofs float32, scl float32, layerNumber int32) {
+	if true { // removed
+		return
+	}
 	if s.model == nil || !gfx.IsModelEnabled() {
 		return
 	}

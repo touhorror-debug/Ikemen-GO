@@ -1922,6 +1922,9 @@ func (s *System) netplay() bool {
 }
 
 func (s *System) usesRollbackMatch() bool {
+	if true { // removed
+		return false
+	}
 	if s.replayFile != nil {
 		return false
 	}

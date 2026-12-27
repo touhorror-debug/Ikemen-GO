@@ -37,6 +37,9 @@ type RollbackProperties struct {
 
 // TODO: Merge with system.go
 func (rs *RollbackSystem) hijackRunMatch() bool {
+	if true { // removed
+		return false
+	}
 	// Shared part up until this point already handled by sys.runMatch()
 
 	// Reset variables
