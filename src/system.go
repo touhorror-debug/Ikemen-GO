@@ -5360,7 +5360,7 @@ func (s *Select) preloadCharAssets(ref int) error {
 	dst := &s.charlist[ref]
 	dst.sff = localSff
 	dst.anims = localAnims
-	dst.pal = sc.pal
+	dst.pal = firstPaletteOnly(sc.pal)
 	return nil
 }
 
@@ -5451,6 +5451,14 @@ func (s *Select) GetChar(i int) *SelectChar {
 	return &s.charlist[n]
 }
 
+// Only the first palette of a character can ever be selected
+func firstPaletteOnly(pal []int32) []int32 {
+	if len(pal) > 1 {
+		return pal[:1]
+	}
+	return pal
+}
+
 // Validates a palette index for the palette select
 func (s *Select) ValidatePalette(charRef, requested int) int {
 	if charRef < 0 || charRef >= len(s.charlist) {
@@ -5460,19 +5468,7 @@ func (s *Select) ValidatePalette(charRef, requested int) int {
 	if len(sc.pal) == 0 {
 		return 1
 	}
-	// If the requested index exists, return it
-	for _, real := range sc.pal {
-		if int(real) == requested {
-			return requested
-		}
-	}
-	// Otherwise, return the next valid one (circular)
-	for _, real := range sc.pal {
-		if int(real) > requested {
-			return int(real)
-		}
-	}
-	// Fallback: return the first available
+	// The requested palette is ignored
 	return int(sc.pal[0])
 }
 
@@ -5915,6 +5911,7 @@ func (s *Select) AddChar(def string) *SelectChar {
 						sc.pal_sources[pIdx] = palFile
 					}
 				}
+				sc.pal = firstPaletteOnly(sc.pal)
 
 				for fIdx := range fnt_orig {
 					fnt_orig[fIdx][0] = isec[fmt.Sprintf("font%v", fIdx)]
@@ -6194,8 +6191,9 @@ func (s *Select) AddSelectedChar(tn, cn, pl int) bool {
 			return false
 		}
 		n = int(Rand(0, int32(len(s.charlist))-1))
-		pl = int(Rand(1, int32(sys.cfg.Config.PaletteMax)))
 	}
+	// Ignore the requested palette
+	pl = s.ValidatePalette(n, 1)
 	sys.selMutex.Lock()
 	s.selected[tn] = append(s.selected[tn], [...]int{n, pl})
 	if s.gameParams == nil {
@@ -6891,14 +6889,8 @@ func (l *Loader) loadCharacter(pn int, attached bool) int {
 
 	// Setup selected palette
 	// Must happen before the commit below
-	selectPalno := 1
-	if pal, ok := sys.sel.palOverwrite[pn]; ok && pal > 0 {
-		selectPalno = pal
-	} else if !attached && !nextMatch {
-		// Get palette number from select screen choice
-		selectPalno = teamSel[memberNo][1]
-	}
-	gi.palno = int32(selectPalno)
+	// loadPalettes() later moves this to the first palette that exists
+	gi.palno = 1
 
 	// Commit character now that loading and compiling both succeeded
 	if preloading {

@@ -5202,27 +5202,19 @@ func (c *Char) loadPalettes() {
 		}
 	}
 
-	// Validate palno
-	palIdx := gi.palno - 1
-	if palIdx < 0 {
-		palIdx = 0
+	// Only one palette: always the first existing one, whatever was requested
+	found := false
+	for i := 0; i < maxPal; i++ {
+		if p, ok := gi.palInfo[i]; ok && p.exists {
+			gi.palno = int32(i + 1)
+			found = true
+			break
+		}
 	}
-
-	// If the requested palette doesn't exist, roll over to the first available one
-	if p, ok := gi.palInfo[int(palIdx)]; !ok || !p.exists {
-		found := false
-		for i := 0; i < maxPal; i++ {
-			if p, ok := gi.palInfo[i]; ok && p.exists {
-				gi.palno = int32(i + 1)
-				found = true
-				break
-			}
-		}
-		// If no palettes are valid, force a fallback to palette 1
-		if !found {
-			gi.palno = 1
-			gi.palInfo[0] = PalInfo{exists: true, selectable: true}
-		}
+	// If no palettes are valid, force a fallback to palette 1
+	if !found {
+		gi.palno = 1
+		gi.palInfo[0] = PalInfo{exists: true, selectable: true}
 	}
 
 	// Update RemapPal to selected palette
